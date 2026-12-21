@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Staff lounge Secret Santa</title>
-<meta name="claude:search" content="A Secret Santa organiser for an office or staff room. Everyone joins from their own device; entries are kept in a Google Sheet. Each person answers whether they are joining, votes on a budget range and lists their interests; the organiser checks people in, draws random pairings and everyone privately unwraps a gift showing their giftee and what they like. Painterly snowy night village with fairy lights, soft illustrated trees and wrapped presents, like a gift exchange sign-up and name draw.">
+<meta name="claude:search" content="A Secret Santa sign-up page for a staff room with no organiser. Each person says if they are joining, votes on a budget, lists interests and leaves an email; at a set deadline names are drawn automatically and everyone is emailed their giftee. Snowy night village design with a countdown, like an anonymous gift exchange draw.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,500..800,100&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -73,7 +73,7 @@ nav button[aria-selected=true]{background:var(--gold);color:#3a2400}
   <div class="wrap hero">
     <span class="kicker">Staff lounge gift exchange</span>
     <h1>Secret <em>Santa</em></h1>
-    <p>Say if you're in, vote on a budget, share what you love, then unwrap who you're buying for.</p>
+    <p>Say if you're in, vote on a budget and share what you love. At the deadline, everyone gets their giftee by email. No organiser needed.</p>
   </div>
   <svg class="land" viewBox="0 330 1200 290" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs>
       <filter id="soft"><feGaussianBlur stdDeviation="18"/></filter>
@@ -126,12 +126,6 @@ nav button[aria-selected=true]{background:var(--gold);color:#3a2400}
     </g>
   <rect x="0" y="545" width="1200" height="76" fill="url(#fade)"/></svg>
 </header>
-<nav role="tablist" aria-label="Steps">
-  <button role="tab" data-v="join" aria-selected="true"><i>1</i>Join in</button>
-  <button role="tab" data-v="people"><i>2</i>Participants</button>
-  <button role="tab" data-v="draw"><i>3</i>Draw names</button>
-  <button role="tab" data-v="reveal"><i>4</i>Unwrap</button>
-</nav>
 
 <style>
 main{padding:36px 0 80px}
@@ -156,13 +150,10 @@ section[hidden]{display:none}
 .field label{display:block;font-weight:600;margin-bottom:6px}
 .done{font-size:64px;line-height:1}
 </style>
-<main class="wrap"><p class="mode" id="mode" role="status"></p>
+<main class="wrap">
 <section id="v-join">
-  <div class="card join" id="joinCard"></div>
-  <div class="card" style="margin-top:22px">
-    <div class="top"><div><h2>Who's in so far</h2><p class="hint" style="margin:0">Everyone can see who has joined, their budget vote and what they love.</p></div><div class="stats"><div><b id="wCount">0</b><span>joined</span></div></div></div>
-    <div class="who-grid" id="whoGrid"></div>
-  </div>
+  <div class="card status" id="statusCard"></div>
+  <div class="card join" id="joinCard" style="margin-top:22px"></div>
 </section>
 
 <style>
@@ -180,7 +171,16 @@ td .nm{font-weight:700}
 .here[aria-pressed=true]{background:var(--pine);border-color:var(--pine);color:#fff}
 .mini{background:none;box-shadow:none;color:var(--mute);min-height:40px;padding:0 10px}
 .mini:hover{color:#fff}
-.mode{text-align:center;font-size:14px;color:var(--mute);margin:0 0 20px}
+.status{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:center}
+@media(max-width:700px){.status{grid-template-columns:1fr}}
+.status h2{font-size:clamp(24px,4vw,32px)}
+.clock{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center}
+.clock div{background:rgba(6,11,32,.55);border:1px solid var(--edge);border-radius:16px;padding:10px 4px}
+.clock b{display:block;font:800 clamp(26px,5vw,36px)/1 Fraunces,serif;color:var(--gold)}
+.clock span{font-size:12px;color:var(--mute)}
+.facts{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px;font-size:15px;color:var(--mute)}
+.facts b{color:var(--ink)}
+.rs{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.rs input{flex:1;width:auto;min-width:200px}
 .mode b{color:#8eeabf}
 .who-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
 .wc{background:rgba(6,11,32,.5);border:1px solid var(--edge);border-radius:20px;padding:14px 16px;display:grid;gap:6px;align-content:start}
@@ -190,24 +190,14 @@ td .nm{font-weight:700}
 .wc .bd{font-size:13px;color:var(--gold)}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1b2550;border:1px solid var(--edge);color:var(--ink);padding:12px 18px;border-radius:14px;z-index:70;box-shadow:0 10px 30px rgba(0,0,0,.4);max-width:90vw}
 .toast[hidden]{display:none}
-.orgonly[hidden],.unlock[hidden]{display:none}
+.orgonly[hidden],.unlock[hidden],#orgTools[hidden],.stage[hidden],.rvform[hidden],nav button[hidden]{display:none}
+.drawbox.solo{grid-template-columns:minmax(0,640px);justify-content:center}
+.rvform{max-width:620px;margin:6px 0 20px}
 .unlock{background:rgba(255,255,255,.05);border:1px solid var(--edge);border-radius:20px;padding:14px 16px;margin:12px 0}
 .empty{color:var(--mute);padding:30px;text-align:center;border:2px dashed var(--edge);border-radius:18px}
 .declined{color:var(--mute);font-size:14px;margin-top:14px}
 @media(max-width:700px){table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:12px;border-bottom:1px solid var(--edge)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute);font-size:13px}.stack td:empty{display:none}.stack td.nmc{padding-inline-start:0;font-size:18px}.stack td:last-child{padding-inline-start:0}.stack td:last-child .mini{padding:0}}
 </style>
-<section id="v-people" hidden>
-  <div class="card">
-    <div class="top">
-      <div><h2>Participants</h2><p class="hint" style="margin:0">Mark who's here on the day. Only people marked present go into the draw.</p></div>
-      <div class="stats"><div><b id="sAll">0</b><span>joined</span></div><div><b id="sIn">0</b><span>present</span></div></div>
-    </div>
-    <input id="find" placeholder="Search name or interest…" aria-label="Search participants" style="margin-bottom:12px">
-    <div id="ptable"></div>
-    <p class="declined" id="declined"></p>
-    <div class="row"><button class="ghost" id="allIn">Mark all present</button><button class="ghost" id="noneIn">Clear present</button><button class="ghost" id="sample">Add sample people</button><button class="ghost" id="wipe">Remove everyone</button></div>
-  </div>
-</section>
 
 <style>
 .drawbox{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:22px}
@@ -241,38 +231,6 @@ details{margin-top:18px;border-top:1px solid var(--edge);padding-top:14px}
 summary{cursor:pointer;font-weight:600;min-height:36px;color:var(--gold)}
 ol.pairs{padding-left:22px;max-height:260px;overflow:auto}
 </style>
-<section id="v-draw" hidden>
-  <div class="drawbox">
-    <div class="stage">
-      <span class="bok" style="width:90px;height:90px;left:8%;top:12%;background:#ff6b7d"></span>
-      <span class="bok" style="width:70px;height:70px;right:10%;top:18%;background:#8fb6ff;animation-delay:2s"></span>
-      <span class="bok" style="width:110px;height:110px;right:16%;bottom:8%;background:#7fd4a8;animation-delay:4s"></span>
-      <span class="bok" style="width:60px;height:60px;left:14%;bottom:14%;background:#f7c96b;animation-delay:1s"></span>
-      <div>
-        <div id="boxHost"></div>
-        <h2 id="hatT">Ready to draw</h2>
-        <div class="ticker" id="tick"></div>
-        <p id="hatP"></p>
-        <button class="gold" id="go">Shake the box</button><p class="hint" id="orgNote" hidden style="margin-top:12px">Only the organiser can draw names, after entering their PIN.</p>
-      </div>
-    </div>
-    <div class="card">
-      <h2>Before you draw</h2>
-      <form class="unlock" id="unlock"><label for="pin" style="font-weight:600">Organiser PIN</label><div class="row" style="margin-top:6px"><input id="pin" type="password" inputmode="numeric" autocomplete="off" style="flex:1;width:auto" aria-describedby="pinMsg"><button class="gold" id="pinGo">Unlock</button></div><p class="hint" id="pinMsg" style="margin:8px 0 0">Unlock to draw names, set the budget and manage the list.</p></form>
-      <div class="budget"><div><span class="status">Group budget</span><br><b id="gBudget">Not set</b></div><select id="override" aria-label="Override group budget"></select></div>
-      <div class="bars" id="bars"></div>
-      <div class="field"><label for="xdate">Gift exchange day</label><input id="xdate" placeholder="e.g. Wed 23 Dec, staff lounge"></div>
-      <p class="status" id="dStat" style="margin-top:16px"></p>
-      <div class="row"><button class="ghost" id="redo">Redraw from scratch</button></div>
-      <details class="orgonly" id="sealed">
-        <summary>Organiser's sealed list (spoilers!)</summary>
-        <p class="hint">Only open this if someone forgets their giftee.</p>
-        <ol class="pairs" id="pairs"></ol>
-        <button class="ghost" id="copy">Copy list</button> <span class="status" id="copied"></span>
-      </details>
-    </div>
-  </div>
-</section>
 
 <style>
 .rv{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:18px}
@@ -295,13 +253,6 @@ ol.pairs{padding-left:22px;max-height:260px;overflow:auto}
 .sheet .row{justify-content:center}
 .sheet .box{width:min(220px,55vw)}
 </style>
-<section id="v-reveal" hidden>
-  <div class="card">
-    <h2>Pass the screen around</h2>
-    <p class="hint">Find your gift, make sure nobody's peeking, and unwrap it to see who you're buying for and what they love. Tap "Hide" before handing it on.</p>
-    <div class="rv" id="rlist"></div>
-  </div>
-</section>
 </main>
 
 <div class="toast" id="toast" hidden role="status"></div>
@@ -310,113 +261,54 @@ ol.pairs{padding-left:22px;max-height:260px;overflow:auto}
 
 <script>
 {
-/* ====== SETUP: paste your Apps Script web app URL between the quotes ======
-   It looks like https://script.google.com/macros/s/AKfy.../exec
-   Leave it empty to run on one device only (saved in this browser). */
+/* Your Google Sheet web app link */
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw4HXNGrYA5uGONIVf_vOzadkOWRAoaflnPgG3tqi5utD-M2K_n8g8SZc5BzoZO9aOf/exec';
-/* ========================================================================= */
 
-const KEY='staffSecretSanta.v1';
 const RANGES=['Under ₹300','₹300–500','₹500–1,000','₹1,000–2,000','₹2,000+'];
 const LIKES=['Books','Coffee','Tea','Chocolates','Sweets & snacks','Plants','Stationery','Art & craft','Music','Fitness','Skincare','Candles & home','Cooking','Board games','Tech gadgets','Travel','Movies & series','Puzzles'];
-const COLORS=['#d9445a','#2e8b63','#4a74d9','#b0479a','#e07b39','#1f9a9a','#7d5bd6','#c99a2e'];
-const SHEET=/^https:\/\/script\.google(usercontent)?\.com\//.test(SCRIPT_URL);
-let S={people:[],pairs:null,drawn:[],xdate:'',declined:0,override:''};
-let J={step:0,budget:'',name:'',likes:[],note:''};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const hue=n=>{let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))>>>0;return COLORS[h%COLORS.length]};
-const ini=n=>n.split(' ').filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('');
-const present=()=>S.people.filter(p=>p.in);
-let view='join',q='',busy=false,pin='',canOrg=!SHEET,loaded=!SHEET;
-try{pin=sessionStorage.getItem('ssPin')||''}catch(e){}
+let P=null,err=false;
+let J={step:0,budget:'',name:'',email:'',likes:[],note:''};
 
-function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,4500)}
-const fail=e=>toast(e&&e.message&&!/fetch|network/i.test(e.message)?e.message:"Couldn't reach the sheet. Check your connection and try again.");
-const run=pr=>pr.catch(fail);
-const saveLocal=()=>{if(SHEET)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,5000)}
+const fail=e=>toast(e&&e.message&&!/fetch|network|json/i.test(e.message)?e.message:"Couldn't reach the sign-up sheet. Check your connection and try again.");
 
-/* ---------- Google Sheet connection ---------- */
-function apply(d){
-  if(!d||!Array.isArray(d.people))return;
-  S.people=d.people.map(p=>({name:String(p.name||''),in:!!p.in,budget:String(p.budget||''),likes:Array.isArray(p.likes)?p.likes.map(String):[],note:String(p.note||''),seen:!!p.seen,at:+p.at||0})).filter(p=>p.name).sort((a,b)=>a.at-b.at);
-  S.override=String(d.override||'');S.drawn=Array.isArray(d.drawn)?d.drawn.map(String):[];S.declined=+d.declined||0;
-  if(document.activeElement!==$('xdate')){S.xdate=String(d.xdate||'');$('xdate').value=S.xdate}
-  loaded=true;setMode();render();
-}
 async function api(body){
   const r=await fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
-  const j=await r.json();
-  if(!j.ok)throw new Error(j.error||'Something went wrong.');
-  apply(j.data);return j;
+  const j=await r.json();if(j.data)apply(j.data);
+  if(!j.ok)throw new Error(j.error||'Something went wrong.');return j;
 }
-const org=(action,extra)=>api({action,pin,...extra});
-async function refresh(){
-  if(!SHEET||busy||document.hidden)return;
-  try{const r=await fetch(SCRIPT_URL);apply(await r.json())}catch(e){if(!loaded)setMode('err')}
+async function refresh(){if(document.hidden)return;try{const r=await fetch(SCRIPT_URL);apply(await r.json());err=false}catch(e){err=true;renderStatus()}}
+function apply(d){if(!d||typeof d!=='object')return;const was=P?isOpen():null;P=d;renderStatus();if(was!==isOpen())renderJoin()}
+const isOpen=()=>!!P&&!P.status&&!P.closed;
+
+/* ---------- status + countdown ---------- */
+function renderStatus(){
+  const c=$('statusCard');
+  if(!P){c.innerHTML=`<div><h2>${err?"Can't reach the sign-up sheet":'Loading…'}</h2><p class="hint" style="margin:6px 0 0">${err?'Retrying in a moment.':''}</p></div>`;return}
+  const facts=`<div class="facts"><span><b>${P.count}</b> joined</span>${P.budget?`<span>${P.status==='sent'?'Budget':'Budget so far'}: <b>${esc(P.budget)}</b></span>`:''}${P.xdate?`<span>Exchange: <b>${esc(P.xdate)}</b></span>`:''}</div>`;
+  if(P.status==='sent'){
+    c.innerHTML=`<div><h2>Names drawn! Check your email 🎁</h2><p class="hint" style="margin:6px 0 0">Everyone has been sent their giftee privately. Look in spam or Promotions if you can't find it.</p>${facts}</div>
+    <form id="rsForm"><label for="rsEmail" style="font-weight:600">Lost your email? Resend it to yourself</label><div class="rs"><input id="rsEmail" type="email" placeholder="you@school.org" autocomplete="email"><button class="gold" id="rsGo">Resend</button></div></form>`;
+    $('rsForm').addEventListener('submit',async e=>{e.preventDefault();const v=$('rsEmail').value.trim();if(!v)return;const b=$('rsGo');b.disabled=true;try{await api({action:'resend',email:v});toast('Sent again to '+v+'.');$('rsEmail').value=''}catch(x){fail(x)}b.disabled=false});
+    return;
+  }
+  if(P.status==='too_few'){c.innerHTML=`<div><h2>Not enough people joined</h2><p class="hint" style="margin:6px 0 0">A draw needs at least 3 people, so no emails were sent.</p>${facts}</div>`;return}
+  if(!P.deadline){c.innerHTML=`<div><h2>Sign-ups are open</h2><p class="hint" style="margin:6px 0 0">The draw time hasn't been set yet.</p>${facts}</div>`;return}
+  if(P.closed){c.innerHTML=`<div><h2>Joining has closed</h2><p class="hint" style="margin:6px 0 0">Names are being drawn now. Everyone will get an email within about 10 minutes.</p>${facts}</div>`;return}
+  c.innerHTML=`<div><h2>Names are drawn automatically</h2><p class="hint" style="margin:6px 0 0">On <b style="color:var(--gold)">${esc(P.deadlineText)}</b> everyone who joined gets their giftee by email. Nobody sees the pairs.</p>${facts}</div>
+  <div class="clock" aria-label="Time left to join"><div><b id="cD">0</b><span>days</span></div><div><b id="cH">0</b><span>hours</span></div><div><b id="cM">0</b><span>minutes</span></div><div><b id="cS">0</b><span>seconds</span></div></div>`;
+  tick();
 }
-function setMode(st){
-  const m=$('mode');
-  if(!SHEET)m.textContent='Saved on this device only. Add your Google Sheet link to share the list.';
-  else if(st==='err')m.textContent="Can't reach the Google Sheet right now. Retrying…";
-  else if(!loaded)m.textContent='Loading the list…';
-  else m.innerHTML='<b>●</b> Shared list, kept in the organiser\'s Google Sheet. Updates every few seconds.';
+function tick(){
+  if(!P||!P.deadline||!$('cD'))return;
+  let t=Math.max(0,Math.floor((P.deadline-Date.now())/1000));
+  if(t===0&&!P.closed){P={...P,closed:true};renderStatus();renderJoin();return}
+  $('cD').textContent=Math.floor(t/86400);t%=86400;$('cH').textContent=Math.floor(t/3600);t%=3600;$('cM').textContent=Math.floor(t/60);$('cS').textContent=t%60;
 }
-
-/* ---------- actions (sheet or this device) ---------- */
-const op={
-  async savePerson(rec){
-    if(SHEET)return api({action:'savePerson',person:rec});
-    const ex=S.people.find(p=>p.name.toLowerCase()===rec.name.toLowerCase());if(ex)Object.assign(ex,rec);else S.people.push(rec);saveLocal();render();
-  },
-  async present(name,v){
-    const p=S.people.find(x=>x.name===name);if(p){p.in=v;render()}
-    if(SHEET)return api({action:'setPresent',name,present:v});saveLocal();
-  },
-  async allPresent(v){if(SHEET)return org('setAllPresent',{present:v});S.people.forEach(p=>p.in=v);saveLocal();render()},
-  async remove(name){if(SHEET)return org('remove',{name});S.people=S.people.filter(p=>p.name!==name);saveLocal();render()},
-  async decline(){if(SHEET)return api({action:'decline'});S.declined=(S.declined||0)+1;saveLocal();render()},
-  async override(v){if(SHEET)return org('setOverride',{value:v});S.override=v;saveLocal();render()},
-  async xdate(v){if(SHEET)return org('setXdate',{value:v});S.xdate=v;saveLocal()},
-  async draw(){
-    if(SHEET)return org('draw');
-    const a=present().map(p=>p.name);for(let i=a.length-1;i>0;i--){const j=rnd(i);[a[i],a[j]]=[a[j],a[i]]}
-    S.pairs={};a.forEach((n,i)=>S.pairs[n]=a[(i+1)%a.length]);S.people.forEach(p=>p.seen=false);saveLocal();
-  },
-  async clearDraw(){if(SHEET)return org('clearDraw');S.pairs=null;S.people.forEach(p=>p.seen=false);saveLocal();render()},
-  async giftee(name){
-    if(SHEET)return (await api({action:'reveal',name})).giftee;
-    const p=S.people.find(x=>x.name===name);if(p)p.seen=true;saveLocal();return S.pairs&&S.pairs[name];
-  },
-  async pairs(){if(SHEET)return (await org('pairs')).pairs||{};return S.pairs||{}},
-  async wipe(){if(SHEET)return org('wipe');S={...S,people:[],pairs:null,declined:0,override:''};saveLocal();render()}
-};
-const drawnNames=()=>SHEET?S.drawn:(S.pairs?Object.keys(S.pairs):[]);
-
-/* ---------- helpers ---------- */
-function rnd(n){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}
-function votes(){const v={};RANGES.forEach(r=>v[r]=0);S.people.forEach(p=>{if(p.budget in v)v[p.budget]++});return v}
-function groupBudget(){if(S.override)return S.override;const v=votes();let best='',n=0;RANGES.forEach(r=>{if(v[r]>n){n=v[r];best=r}});return best}
-const seenOf=n=>!!(S.people.find(p=>p.name===n)||{}).seen;
-
-function giftSvg(c,cls){return `<svg class="box ${cls||''}" viewBox="0 0 240 240" aria-hidden="true">
-<g class="sp" fill="#f7c96b"><path d="M120 18c3 14 6 17 18 20-12 3-15 6-18 20-3-14-6-17-18-20 12-3 15-6 18-20z"/><path d="M56 52c2 8 4 10 11 12-7 2-9 4-11 12-2-8-4-10-11-12 7-2 9-4 11-12z"/><path d="M188 46c2 8 4 10 11 12-7 2-9 4-11 12-2-8-4-10-11-12 7-2 9-4 11-12z"/></g>
-<ellipse cx="120" cy="226" rx="92" ry="10" fill="#000" opacity=".22"/>
-<path d="M36 118c0-8 4-12 12-12h144c8 0 12 4 12 12v86c0 12-6 18-18 18H54c-12 0-18-6-18-18z" fill="${c}"/>
-<path d="M36 118c0-8 4-12 12-12h144c8 0 12 4 12 12v86c0 12-6 18-18 18H54c-12 0-18-6-18-18z" fill="url(#shade)"/>
-<path d="M108 106h24v116h-24z" fill="#fbf3dc"/><path d="M126 106h6v116h-6z" fill="#000" opacity=".08"/>
-<g class="lid">
-<path d="M26 88c0-6 4-10 10-10h168c6 0 10 4 10 10v20c0 4-3 6-6 6H32c-3 0-6-2-6-6z" fill="${c}"/>
-<path d="M26 88c0-6 4-10 10-10h168c6 0 10 4 10 10v20c0 4-3 6-6 6H32c-3 0-6-2-6-6z" fill="#fff" opacity=".14"/>
-<path d="M106 78h28v36h-28z" fill="#fbf3dc"/>
-<path d="M120 80C104 52 72 40 66 58c-5 15 26 24 54 22z" fill="#fbf3dc"/><path d="M120 80C136 52 168 40 174 58c5 15-26 24-54 22z" fill="#fbf3dc"/>
-<path d="M118 78c-12-10-30-20-40-16M122 78c12-10 30-20 40-16" stroke="#e6d6ad" stroke-width="3" fill="none" stroke-linecap="round"/>
-<path d="M114 84c-10 12-16 26-26 34M126 84c10 12 16 26 28 32" stroke="#fbf3dc" stroke-width="9" fill="none" stroke-linecap="round"/>
-<ellipse cx="120" cy="80" rx="11" ry="9" fill="#f0e2bb"/>
-</g>
-<defs><linearGradient id="shade" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient></defs>
-</svg>`}
+setInterval(tick,1000);
 
 /* snow */
 const sc=$('snow'),sx=sc.getContext('2d');let flakes=[];
@@ -426,7 +318,7 @@ sizeSnow();addEventListener('resize',sizeSnow);if(!still)snowLoop();
 
 /* confetti */
 const fc=$('fx'),fx=fc.getContext('2d');let bits=[],fxOn=false;
-function confetti(n=180){
+function confetti(n=160){
   if(still)return;const d=devicePixelRatio;fc.width=innerWidth*d;fc.height=innerHeight*d;const cx=fc.width/2,cy=fc.height*.42;
   for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=(Math.random()*9+3)*d;bits.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v-6*d,s:(Math.random()*6+4)*d,r:Math.random()*6,vr:Math.random()*.2-.1,w:Math.random()*6,c:['#f7c96b','#d9445a','#ffffff','#2e8b63','#8fb6ff'][i%5],k:i%3,life:170})}
   if(!fxOn){fxOn=true;fxLoop()}
@@ -435,171 +327,48 @@ function fxLoop(){const d=devicePixelRatio;fx.clearRect(0,0,fc.width,fc.height);
 
 /* ---------- join flow ---------- */
 function renderJoin(){
+  const c=$('joinCard');
+  if(P&&!isOpen()&&J.step<3){c.hidden=true;return}
+  c.hidden=false;
   const dots=`<div class="prog">${[0,1,2].map(i=>`<span class="${J.step>=i?'on':''}"></span>`).join('')}</div>`;
   let h='';
   if(J.step===0)h=`${dots}<h2 class="q">Are you joining Secret Santa this year?</h2><p class="hint">It takes less than a minute.</p><div class="yn"><button class="gold" data-yn="y">Yes!<span>Count me in</span></button><button class="ghost" data-yn="n">No<span>Not this time</span></button></div>`;
-  else if(J.step===1)h=`${dots}<h2 class="q">What budget feels right to you?</h2><p class="hint">Everyone votes. The most popular range becomes the group budget.</p><div class="chips big">${RANGES.map(r=>`<button class="chip" data-b="${esc(r)}" aria-pressed="${J.budget===r}">${esc(r)}</button>`).join('')}</div><div class="row" style="justify-content:center"><button class="ghost" data-back>Back</button></div>`;
-  else if(J.step===2)h=`${dots}<h2 class="q">Tell your Santa what you love</h2><p class="hint">Pick a few so your Secret Santa knows what to buy.</p>
-  <div class="field"><label for="jName">Your name</label><input id="jName" value="${esc(J.name)}" placeholder="e.g. Priya Mehta" autocomplete="off"></div>
+  else if(J.step===1)h=`${dots}<h2 class="q">What budget feels right to you?</h2><p class="hint">Everyone votes. The most popular range becomes the budget in everyone's email.</p><div class="chips big">${RANGES.map(r=>`<button class="chip" data-b="${esc(r)}" aria-pressed="${J.budget===r}">${esc(r)}</button>`).join('')}</div><div class="row" style="justify-content:center"><button class="ghost" data-back>Back</button></div>`;
+  else if(J.step===2)h=`${dots}<h2 class="q">Tell your Santa what you love</h2><p class="hint">Your Secret Santa will see these in their email.</p>
+  <div class="field"><label for="jName">Your name</label><input id="jName" value="${esc(J.name)}" placeholder="e.g. Priya Mehta" autocomplete="name"></div>
+  <div class="field"><label for="jEmail">Your email (your giftee will be sent here)</label><input id="jEmail" type="email" value="${esc(J.email)}" placeholder="you@school.org" autocomplete="email"></div>
   <div class="chips">${LIKES.map(l=>`<button class="chip" data-l="${esc(l)}" aria-pressed="${J.likes.includes(l)}">${esc(l)}</button>`).join('')}</div>
   <div class="field"><label for="jNote">Anything else? Favourite colour, wishes, things to avoid</label><input id="jNote" value="${esc(J.note)}" placeholder="e.g. Loves blue, dark chocolate, no perfumes"></div>
   <p class="warn" id="jErr" style="min-height:1.5em;margin:10px 0 0"></p>
   <div class="row" style="justify-content:center"><button class="ghost" data-back>Back</button><button class="gold" id="jSave">Join Secret Santa</button></div>`;
-  else if(J.step===3)h=`<div class="done">🎁</div><h2 class="q">You're in, ${esc(J.name)}!</h2><p class="hint">Your answers have gone to the organiser and you're on the list below.</p><div class="row" style="justify-content:center"><button class="gold" data-next>Next person</button></div>`;
+  else if(J.step===3)h=`<div class="done">🎁</div><h2 class="q">You're in, ${esc(J.name)}!</h2><p class="hint">${P&&P.deadlineText?`On <b>${esc(P.deadlineText)}</b> your`:'Your'} giftee will be emailed to <b>${esc(J.email)}</b>. Joined twice by mistake? Using the same email just updates your answers.</p><div class="row" style="justify-content:center"><button class="gold" data-next>Next person</button></div>`;
   else h=`<div class="done">☃️</div><h2 class="q">No worries!</h2><p class="hint">Enjoy the festivities.</p><div class="row" style="justify-content:center"><button class="gold" data-next>Next person</button></div>`;
-  $('joinCard').innerHTML=h;
+  c.innerHTML=h;
 }
+const keep=()=>{if($('jName')){J.name=$('jName').value;J.email=$('jEmail').value;J.note=$('jNote').value}};
 $('joinCard').addEventListener('click',async e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.dataset.yn==='y'){J.step=1}
-  else if(t.dataset.yn==='n'){run(op.decline());J.step=4}
+  else if(t.dataset.yn==='n'){api({action:'decline'}).catch(()=>{});J.step=4}
   else if(t.dataset.b){J.budget=t.dataset.b;J.step=2}
-  else if('back' in t.dataset){J.step=Math.max(0,J.step-1)}
-  else if(t.dataset.l){const l=t.dataset.l;J.name=$('jName').value;J.note=$('jNote').value;J.likes=J.likes.includes(l)?J.likes.filter(x=>x!==l):[...J.likes,l];renderJoin();$('jName').value=J.name;return}
+  else if('back' in t.dataset){keep();J.step=Math.max(0,J.step-1)}
+  else if(t.dataset.l){keep();const l=t.dataset.l;J.likes=J.likes.includes(l)?J.likes.filter(x=>x!==l):[...J.likes,l];renderJoin();return}
   else if(t.id==='jSave'){
-    const n=$('jName').value.trim().replace(/\s+/g,' ').slice(0,60);J.note=$('jNote').value.trim().slice(0,200);
+    keep();const n=J.name.trim().replace(/\s+/g,' '),m=J.email.trim();
     if(!n){$('jErr').textContent='Please add your name.';$('jName').focus();return}
-    const ex=S.people.find(p=>p.name.toLowerCase()===n.toLowerCase());
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m)){$('jErr').textContent='Please check your email address.';$('jEmail').focus();return}
     t.disabled=true;t.textContent='Saving…';
-    try{await op.savePerson({name:ex?ex.name:n,in:ex?ex.in:true,budget:J.budget,likes:J.likes.slice(),note:J.note,seen:ex?ex.seen:false,at:ex?ex.at:Date.now()})}
-    catch(err){t.disabled=false;t.textContent='Join Secret Santa';fail(err);return}
-    J.name=n;J.step=3;confetti(120);
+    try{await api({action:'join',person:{name:n,email:m,budget:J.budget,likes:J.likes,note:J.note.trim()}})}
+    catch(x){t.disabled=false;t.textContent='Join Secret Santa';$('jErr').textContent=x.message||'';fail(x);return}
+    J.name=n;J.email=m;J.step=3;confetti(140);
   }
-  else if('next' in t.dataset){J={step:0,budget:'',name:'',likes:[],note:''}}
-  renderJoin();render();
+  else if('next' in t.dataset){J={step:0,budget:'',name:'',email:'',likes:[],note:''}}
+  renderJoin();
 });
-$('joinCard').addEventListener('input',e=>{if(e.target.id==='jName')J.name=e.target.value;if(e.target.id==='jNote')J.note=e.target.value});
+$('joinCard').addEventListener('input',e=>{if(e.target.id==='jName')J.name=e.target.value;if(e.target.id==='jEmail')J.email=e.target.value;if(e.target.id==='jNote')J.note=e.target.value});
 
-function show(v){
-  view=v;
-  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));
-  ['join','people','draw','reveal'].forEach(k=>$('v-'+k).hidden=k!==v);
-  render();
-}
-
-function likesHtml(p){return (p.likes||[]).map(l=>`<span class="tag">${esc(l)}</span>`).join('')+(p.note?`<span class="note">${esc(p.note)}</span>`:'')||'<span class="note">Not shared</span>'}
-
-function render(){
-  const ins=present(),names=drawnNames(),drawn=names.length>0;
-  $('sAll').textContent=S.people.length;$('sIn').textContent=ins.length;$('wCount').textContent=S.people.length;
-  const none=loaded?'Nobody has joined yet. Be the first!':'Loading…';
-  $('whoGrid').innerHTML=S.people.length?S.people.map(p=>`<div class="wc"><div class="hd"><span class="av" style="background:${hue(p.name)}">${esc(ini(p.name))}</span><div><div class="nm">${esc(p.name)}</div><div class="bd">${p.budget?'Budget vote: '+esc(p.budget):''}</div></div></div><div>${likesHtml(p)}</div></div>`).join(''):`<div class="empty" style="grid-column:1/-1">${none}</div>`;
-  const ql=q.toLowerCase();
-  const list=S.people.filter(p=>(p.name+' '+(p.likes||[]).join(' ')+' '+(p.note||'')).toLowerCase().includes(ql));
-  $('ptable').innerHTML=S.people.length?(list.length?`<table class="stack"><thead><tr><th>Name</th><th>Interests</th><th>Budget vote</th><th>Present</th><th></th></tr></thead><tbody>${list.map(p=>`<tr><td class="nmc"><span class="nm">${esc(p.name)}</span></td><td data-l="Interests">${likesHtml(p)}</td><td data-l="Budget">${esc(p.budget||'—')}</td><td data-l="Present"><button class="here" data-in="${esc(p.name)}" aria-pressed="${!!p.in}">${p.in?'Here ✓':'Mark here'}</button></td><td>${canOrg?`<button class="mini" data-del="${esc(p.name)}" aria-label="Remove ${esc(p.name)}">Remove</button>`:''}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No match.</div>'):`<div class="empty">${loaded?'Nobody has joined yet. Start on the "Join in" tab.':'Loading…'}</div>`;
-  $('declined').textContent=S.declined?`${S.declined} ${S.declined===1?'person':'people'} said no this time.`:'';
-  ['allIn','noneIn','wipe'].forEach(id=>$(id).hidden=!canOrg);$('sample').hidden=SHEET;
-
-  const gb=groupBudget(),v=votes(),max=Math.max(1,...Object.values(v));
-  $('gBudget').textContent=gb||'No votes yet';
-  $('override').innerHTML=`<option value="">Use the vote</option>`+RANGES.map(r=>`<option ${S.override===r?'selected':''}>${esc(r)}</option>`).join('');
-  $('override').disabled=!canOrg;$('xdate').disabled=!canOrg;
-  $('bars').innerHTML=RANGES.map(r=>`<div><span>${esc(r)}</span><i style="width:${v[r]/max*100}%;${v[r]?'':'opacity:.15;width:4px'}"></i><span>${v[r]}</span></div>`).join('');
-  $('orgNote').hidden=canOrg;$('sealed').hidden=!canOrg;$('unlock').hidden=!SHEET||canOrg;
-
-  if(!busy){
-    if(!$('boxHost').firstChild)$('boxHost').innerHTML=giftSvg('#d9445a','idle');
-    const b=$('boxHost').firstChild;b.classList.toggle('open',drawn);b.classList.toggle('idle',!drawn);
-    $('go').disabled=drawn||ins.length<3||!canOrg;
-    $('hatT').textContent=drawn?'Names drawn!':ins.length<3?'Need at least 3 people':`${ins.length} names in the box`;
-    $('hatP').textContent=drawn?"Head to Unwrap to see who you're buying for.":ins.length<3?'Mark at least three people present first.':'Everyone marked present goes into the gift box.';
-    $('go').textContent=drawn?'All done ✓':'Shake the box';
-    $('tick').textContent='';
-  }
-  $('redo').disabled=!drawn||busy||!canOrg;
-  if(drawn){
-    const changed=ins.length!==names.length||ins.some(p=>!names.includes(p.name));
-    $('dStat').innerHTML=`<span class="ok">Drawn for ${names.length} people.</span>`+(changed?' <span class="warn">Attendance changed since the draw. Redraw if the new list should count.</span>':'');
-    $('rlist').innerHTML=names.slice().sort((a,b)=>a.localeCompare(b)).map(n=>`<button class="gift ${seenOf(n)?'done':''}" data-r="${esc(n)}">${giftSvg(hue(n))}<span class="lbl">${esc(n)}</span></button>`).join('');
-  }else{
-    $('dStat').textContent='Not drawn yet.';$('pairs').innerHTML='<li>Nothing drawn yet.</li>';
-    $('rlist').innerHTML="<div class=\"empty\" style=\"grid-column:1/-1\">Names haven't been drawn yet. The gifts will appear here once the organiser draws.</div>";
-  }
-}
-
-function confirmBox(title,msg,yes,onYes){
-  $('sheet').innerHTML=`<h3 id="ovT">${esc(title)}</h3><p>${esc(msg)}</p><div class="row"><button class="ghost" id="cNo">Cancel</button><button class="gold" id="cYes">${esc(yes)}</button></div>`;
-  $('ov').hidden=false;$('cNo').focus();
-  $('cNo').onclick=()=>$('ov').hidden=true;
-  $('cYes').onclick=()=>{$('ov').hidden=true;onYes()};
-}
-
-function reveal(n){
-  $('sheet').innerHTML=`${giftSvg(hue(n),'idle')}<h3 id="ovT">Hi ${esc(n)}!</h3><p id="sub">Make sure nobody else can see the screen.</p><div id="res"></div><div class="row"><button class="ghost" id="cNo">Not me</button><button class="gold" id="cYes">Unwrap my gift</button></div>`;
-  $('ov').hidden=false;$('cYes').focus();
-  $('cNo').onclick=()=>$('ov').hidden=true;
-  $('cYes').onclick=async()=>{
-    const b=$('sheet').querySelector('.box');b.classList.remove('idle');b.classList.add('shake');
-    $('sheet').querySelector('.row').style.visibility='hidden';
-    let g;
-    try{[g]=await Promise.all([op.giftee(n),new Promise(r=>setTimeout(r,still?0:1100))])}
-    catch(e){$('ov').hidden=true;fail(e);return}
-    if(!g){$('ov').hidden=true;toast('No giftee found. Ask the organiser.');return}
-    const gp=S.people.find(p=>p.name===g)||{},gb=groupBudget();
-    b.classList.remove('shake');b.classList.add('open');confetti(150);
-    $('ovT').textContent="You're buying for";$('sub').remove();
-    $('res').innerHTML=`<div class="who">${esc(g)}</div><div class="likes"><h4>They love</h4>${likesHtml(gp)}</div>${gb||S.xdate?`<p>${gb?`Budget: <b>${esc(gb)}</b>`:''}${gb&&S.xdate?' · ':''}${S.xdate?`Exchange: <b>${esc(S.xdate)}</b>`:''}</p>`:''}<p>Shh, keep it secret!</p>`;
-    const r=$('sheet').querySelector('.row');r.innerHTML='<button class="gold" id="cHide">Hide</button>';r.style.visibility='';
-    $('cHide').focus();$('cHide').onclick=()=>{$('ov').hidden=true;render()};
-  };
-}
-
-async function runDraw(){
-  const ins=present().map(p=>p.name);if(ins.length<3||busy||!canOrg)return;
-  busy=true;const b=$('boxHost').firstChild;b.classList.remove('idle','open');b.classList.add('shake');
-  $('go').disabled=true;$('hatT').textContent='Shuffling…';$('hatP').textContent='Mixing every name in the box.';
-  const iv=setInterval(()=>{$('tick').textContent=ins[rnd(ins.length)]},90);
-  try{await Promise.all([op.draw(),new Promise(r=>setTimeout(r,still?0:2200))]);clearInterval(iv);b.classList.remove('shake');busy=false;render();confetti(220)}
-  catch(e){clearInterval(iv);b.classList.remove('shake');busy=false;render();fail(e)}
-}
-
-/* ---------- events ---------- */
-document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)});
-$('find').addEventListener('input',e=>{q=e.target.value;render()});
-$('ptable').addEventListener('click',e=>{
-  const d=e.target.closest('[data-del]');
-  if(d){const n=d.dataset.del;confirmBox('Remove '+n+'?','They will be taken off the list.','Remove',()=>run(op.remove(n)));return}
-  const h=e.target.closest('[data-in]');if(h){const p=S.people.find(x=>x.name===h.dataset.in);if(p)run(op.present(p.name,!p.in))}
-});
-$('sample').onclick=()=>{
-  const demo=[['Priya Mehta','₹500–1,000',['Books','Tea','Plants'],'Loves green, no perfumes'],['Rohan Desai','₹300–500',['Coffee','Board games'],''],['Anjali Patel','₹500–1,000',['Art & craft','Stationery','Chocolates'],'Pastel colours'],['Karan Shah','₹500–1,000',['Fitness','Music'],''],['Neha Joshi','₹300–500',['Skincare','Candles & home'],'Lavender scents'],['Vikram Rao','₹1,000–2,000',['Tech gadgets','Movies & series'],'']];
-  const have=new Set(S.people.map(p=>p.name.toLowerCase()));let t=Date.now();
-  run((async()=>{for(const [name,budget,likes,note] of demo)if(!have.has(name.toLowerCase()))await op.savePerson({name,in:true,budget,likes,note,seen:false,at:t++})})());
-};
-$('allIn').onclick=()=>run(op.allPresent(true));
-$('noneIn').onclick=()=>run(op.allPresent(false));
-$('wipe').onclick=()=>confirmBox('Remove everyone?','This clears the whole list, votes and any draw.','Remove all',()=>run(op.wipe()));
-$('override').addEventListener('change',e=>run(op.override(e.target.value)));
-let xt;$('xdate').addEventListener('input',e=>{S.xdate=e.target.value;clearTimeout(xt);xt=setTimeout(()=>run(op.xdate(S.xdate)),900)});
-$('go').onclick=runDraw;
-$('redo').onclick=()=>confirmBox('Redraw everything?','All current pairings will be thrown away and anyone who already unwrapped will need to look again.','Redraw',()=>run(op.clearDraw()));
-$('rlist').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b)reveal(b.dataset.r)});
-$('sealed').addEventListener('toggle',async()=>{
-  if(!$('sealed').open)return;
-  $('pairs').innerHTML='<li>Loading…</li>';
-  try{const p=await op.pairs(),k=Object.keys(p);$('pairs').innerHTML=k.length?k.map(n=>`<li>${esc(n)} → ${esc(p[n])}</li>`).join(''):'<li>Nothing drawn yet.</li>';$('pairs').dataset.t=k.map(n=>`${n} → ${p[n]}`).join('\n')}
-  catch(e){$('pairs').innerHTML='<li>Could not load.</li>';fail(e)}
-});
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('pairs').dataset.t||'');$('copied').textContent='Copied.'}catch(e){$('copied').textContent='Copy blocked here: select the list and copy it.'}};
-$('unlock').addEventListener('submit',async e=>{
-  e.preventDefault();const v=$('pin').value.trim();if(!v)return;
-  $('pinMsg').textContent='Checking…';
-  try{pin=v;await org('checkPin');canOrg=true;try{sessionStorage.setItem('ssPin',v)}catch(e){}$('pin').value='';$('pinMsg').textContent='';render();toast('Organiser controls unlocked.')}
-  catch(err){pin='';$('pinMsg').textContent=err.message||'Could not check the PIN.'}
-});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ov').hidden&&$('cNo'))$('ov').hidden=true});
-
-/* ---------- start ---------- */
-if(!SHEET){
-  try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&Array.isArray(v.people)){S={...S,...v};const old=v.seen||{};S.people.forEach(p=>{if(old[p.name])p.seen=true})}}catch(e){}
-  S.people.forEach(p=>{p.likes=p.likes||[];p.note=p.note||'';p.budget=p.budget||'';p.seen=!!p.seen});
-}
-$('xdate').value=S.xdate||'';
-renderJoin();show('join');setMode();
-if(SHEET){
-  refresh();setInterval(refresh,8000);document.addEventListener('visibilitychange',refresh);
-  if(pin)org('checkPin').then(()=>{canOrg=true;render()}).catch(()=>{pin='';try{sessionStorage.removeItem('ssPin')}catch(e){}});
-}
+renderStatus();renderJoin();refresh();
+setInterval(refresh,15000);document.addEventListener('visibilitychange',refresh);
 }
 </script>
 </body>
